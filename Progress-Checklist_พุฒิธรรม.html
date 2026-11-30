@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Progress Checklist — ระบบบริหารงานสำนักงานบัญชี พุฒิธรรม</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --brand:#0049AF; --brand-dk:#003A8C; --brand-50:#EEF4FC; --brand-100:#D9E6F8;
+  --ink:#1B2430; --ink-2:#4A5565; --ink-3:#7A8494; --line:#E3E8EF; --bg:#F6F8FB; --card:#fff;
+  --done:#1E8E5A; --done-50:#E6F4EC; --doing:#0049AF; --doing-50:#E8F0FB;
+  --todo:#8A94A3; --todo-50:#F0F2F5; --wait:#B7791F; --wait-50:#FCF3E3; --risk:#C53030;
+  --p0:#5B6B86; --p1:#0049AF; --p2:#1F7A8C; --p3:#7A4FB5;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"IBM Plex Sans Thai",system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.6}
+.num{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+header.top{background:linear-gradient(120deg,var(--brand-dk),var(--brand));color:#fff;padding:32px 0 76px}
+.eyebrow{font-size:13px;letter-spacing:.06em;opacity:.8;text-transform:uppercase}
+h1{font-size:28px;margin:6px 0 4px;font-weight:700;line-height:1.3}
+.sub{opacity:.88;font-size:15px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:18px;font-size:13.5px;opacity:.92}
+.meta b{font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:-52px}
+.kpi{background:var(--card);border-radius:14px;padding:18px 20px;box-shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.05)}
+.kpi .lbl{font-size:13px;color:var(--ink-2)}
+.kpi .val{font-size:30px;font-weight:600;margin-top:2px;line-height:1.2}
+.kpi .val small{font-size:15px;color:var(--ink-3);font-weight:500}
+.kpi .hint{font-size:12.5px;color:var(--ink-3);margin-top:4px}
+.bar{height:8px;background:var(--todo-50);border-radius:99px;overflow:hidden;margin-top:10px}
+.bar>i{display:block;height:100%;background:var(--brand);border-radius:99px}
+section{margin-top:34px}
+h2{font-size:19px;margin:0 0 4px;font-weight:600}
+.lead{color:var(--ink-2);font-size:14px;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+/* timeline */
+.tl{padding:20px 20px 14px;overflow-x:auto}
+.tl-grid{display:grid;grid-template-columns:repeat(22,minmax(36px,1fr));gap:3px;min-width:820px}
+.tl-phase{grid-row:1;border-radius:8px;color:#fff;font-size:12.5px;font-weight:600;padding:6px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-sprint{grid-row:2;background:var(--brand-50);color:var(--brand-dk);border-radius:6px;font-size:11.5px;text-align:center;padding:3px 2px;font-weight:500}
+.tl-week{grid-row:3;text-align:center;font-size:11px;color:var(--ink-3);padding:4px 0;border-radius:6px}
+.tl-week.past{color:var(--ink-2)}
+.tl-week.now{background:var(--ink);color:#fff;font-weight:600}
+.tl-ms{grid-row:4;font-size:11px;text-align:center;color:var(--wait);font-weight:600;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12.5px;color:var(--ink-2);padding:10px 20px 16px;border-top:1px solid var(--line)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+/* status */
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;border-radius:99px;padding:2px 10px;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.s-done{color:var(--done);background:var(--done-50)} .s-doing{color:var(--doing);background:var(--doing-50)}
+.s-todo{color:var(--todo);background:var(--todo-50)} .s-wait{color:var(--wait);background:var(--wait-50)}
+/* phases */
+.phase{margin-bottom:18px;overflow:hidden}
+.phase-h{display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.phase-tag{width:6px;align-self:stretch;border-radius:4px}
+.phase-h h3{margin:0;font-size:16.5px;font-weight:600}
+.phase-h .pw{font-size:13px;color:var(--ink-3)}
+.phase-h .right{margin-left:auto;display:flex;align-items:center;gap:12px;min-width:200px}
+.phase-h .right .bar{flex:1;margin:0}
+.phase-h .pct{font-size:13px;color:var(--ink-2);min-width:40px;text-align:right}
+details.sprint{border-bottom:1px solid var(--line)}
+details.sprint:last-child{border-bottom:0}
+details.sprint>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:110px 1fr auto auto;gap:14px;align-items:center;padding:13px 20px}
+details.sprint>summary::-webkit-details-marker{display:none}
+details.sprint>summary:hover{background:#FAFBFD}
+.sp-code{font-weight:600;color:var(--brand-dk);font-size:14px}
+.sp-code small{display:block;font-weight:400;color:var(--ink-3);font-size:12px}
+.sp-title{font-weight:500}
+.sp-dates{font-size:12.5px;color:var(--ink-3)}
+.chev{width:18px;height:18px;transition:transform .2s;color:var(--ink-3)}
+details[open] .chev{transform:rotate(90deg)}
+details.sprint.now>summary{background:var(--brand-50)}
+.nowtag{font-size:11px;background:var(--ink);color:#fff;border-radius:4px;padding:1px 7px;margin-left:8px;font-weight:600;vertical-align:2px}
+ul.items{list-style:none;margin:0;padding:4px 20px 16px 144px}
+ul.items li{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:start;padding:7px 0;border-top:1px dashed var(--line)}
+ul.items li:first-child{border-top:0}
+.ck{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--todo);margin-top:3px;display:grid;place-items:center}
+.ck.done{background:var(--done);border-color:var(--done)} .ck.done::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.ck.doing{border-color:var(--doing);background:linear-gradient(90deg,var(--doing) 50%,#fff 50%)}
+.ck.wait{border-color:var(--wait);background:var(--wait-50)}
+.it-t{font-size:14.5px}
+.it-t.ms{font-weight:600}
+.frs{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.fr{font-family:"IBM Plex Mono",monospace;font-size:11px;background:var(--todo-50);color:var(--ink-2);border-radius:4px;padding:0 6px}
+.who{font-size:11.5px;color:var(--wait);font-weight:600;margin-left:6px}
+/* tables */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;font-size:12.5px;color:var(--ink-2);background:#FAFBFD;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.filters{display:flex;flex-wrap:wrap;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);align-items:center}
+select,input[type=search]{font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:#fff;color:var(--ink)}
+input[type=search]{min-width:220px}
+.count{margin-left:auto;font-size:13px;color:var(--ink-3)}
+.pri{font-size:12px;font-weight:600}
+.pri.Must{color:var(--brand-dk)} .pri.Should{color:var(--p2)} .pri.Could{color:var(--ink-3)}
+.cmp{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.cmp>div{padding:16px 18px;border-right:1px solid var(--line)}
+.cmp>div:last-child{border-right:0}
+.cmp .k{font-size:12.5px;color:var(--ink-3)} .cmp .v{font-size:20px;font-weight:600;margin-top:2px}
+.cmp .v.ok{color:var(--done)}
+.notes{padding:4px 20px 14px}
+.notes li{margin:8px 0;font-size:14px;color:var(--ink-2)}
+.log{padding:6px 20px}
+.log-row{display:grid;grid-template-columns:150px 1fr;gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+.log-row:first-child{border-top:0}
+.log-row .w{font-weight:600;color:var(--brand-dk)} .log-row .w small{display:block;color:var(--ink-3);font-weight:400;font-size:12.5px}
+.log-row h4{margin:0 0 4px;font-size:13px;color:var(--ink-3);font-weight:600}
+.log-row ul{margin:0 0 8px;padding-left:18px;font-size:14px}
+footer{color:var(--ink-3);font-size:12.5px;padding:30px 0 50px}
+@media (max-width:820px){
+  .kpis{grid-template-columns:repeat(2,1fr)} .cmp{grid-template-columns:repeat(2,1fr)}
+  details.sprint>summary{grid-template-columns:1fr auto;}
+  .sp-dates,.chev{display:none}
+  ul.items{padding-left:20px}
+  .log-row{grid-template-columns:1fr}
+  .phase-h{flex-wrap:wrap} .phase-h .right{min-width:100%}
+}
+@media print{
+  body{background:#fff;font-size:12.5px} header.top{padding:20px 0 60px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  details.sprint>summary .chev{display:none} .filters{display:none}
+  .card,.kpi{box-shadow:none;break-inside:avoid} *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="eyebrow">Weekly Progress Checklist</div>
+    <h1>ระบบบริหารงานสำนักงานบัญชีและภาษีอากร</h1>
+    <div class="sub">บริษัท พุฒิธรรมการบัญชีและภาษีอากร จำกัด · Web Application 14 โมดูล · 4 เฟส · 22 สัปดาห์</div>
+    <div class="meta">
+      <span>ผู้พัฒนา <b>บริษัท เอ แอนด์ พี อินโนเวท เซอร์วิส จำกัด</b></span>
+      <span>อ้างอิง <b>SOW &amp; FRS v0.4 (22 พ.ย. 2569)</b></span>
+      <span>เริ่มโครงการ <b id="mStart"></b></span>
+      <span>ข้อมูล ณ วันที่ <b id="mAsof"></b></span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="kpis" id="kpis"></div>
+
+  <section>
+    <h2>แผนงาน 22 สัปดาห์</h2>
+    <p class="lead">แถบดำคือสัปดาห์ปัจจุบัน · ◆ คือจุดตรวจรับ/ทดสอบร่วมกับสำนักงาน</p>
+    <div class="card">
+      <div class="tl"><div class="tl-grid" id="tl"></div></div>
+      <div class="legend">
+        <span><span class="pill s-done">เสร็จแล้ว</span></span>
+        <span><span class="pill s-doing">กำลังดำเนินการ</span></span>
+        <span><span class="pill s-todo">ยังไม่เริ่ม</span></span>
+        <span><span class="pill s-wait">รอข้อมูลจากสำนักงาน</span></span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Checklist รายสัปดาห์</h2>
+    <p class="lead">แต่ละรอบพัฒนาใช้เวลา 1–2 สัปดาห์ จบด้วยการสาธิตบน Test Server · กดที่รอบเพื่อดูรายการและรหัสข้อกำหนด (FR) ที่ส่งมอบ</p>
+    <div id="phases"></div>
+  </section>
+
+  <section>
+    <h2>สิ่งที่ทีมพัฒนาต้องการจากสำนักงาน</h2>
+    <p class="lead">ข้อมูลเหล่านี้กำหนดโครงสร้างข้อมูลที่ล็อกในเฟส 0 หากเลยกำหนด ทีมพัฒนาจะใช้ข้อเสนอเริ่มต้นและปรับได้ภายหลังผ่านหน้าตั้งค่า</p>
+    <div class="card tbl-wrap"><table id="asks"></table></div>
+  </section>
+
+  <section>
+    <h2>เทียบขอบเขต SOW กับแผนพัฒนา</h2>
+    <p class="lead">ทุกข้อกำหนดใน SOW v0.4 ถูกจัดลงรอบพัฒนาแล้ว ตารางด้านล่างใช้ติดตามสถานะรายข้อ</p>
+    <div class="card" style="margin-bottom:14px"><div class="cmp" id="cmp"></div>
+      <ul class="notes" id="cmpNotes"></ul></div>
+    <div class="card">
+      <div class="filters">
+        <select id="fMod"><option value="">ทุกโมดูล</option></select>
+        <select id="fPhase"><option value="">ทุกเฟส</option></select>
+        <select id="fPri"><option value="">ทุกระดับ</option><option>Must</option><option>Should</option><option>Could</option></select>
+        <select id="fSt"><option value="">ทุกสถานะ</option><option value="done">เสร็จแล้ว</option><option value="doing">กำลังดำเนินการ</option><option value="todo">ยังไม่เริ่ม</option></select>
+        <input type="search" id="fQ" placeholder="ค้นหารหัสหรือข้อความ">
+        <span class="count" id="fCount"></span>
+      </div>
+      <div class="tbl-wrap"><table id="frT"></table></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>บันทึกความคืบหน้ารายสัปดาห์</h2>
+    <div class="card log" id="log"></div>
+  </section>
+
+  <footer>
+    วันที่ในแผนเป็นประมาณการตาม SOW ข้อ 1.3 (เริ่มสัปดาห์ที่ 1 วันที่ 30 พ.ย. 2569) อาจเลื่อนตามวันหยุดยาวปีใหม่และสงกรานต์ หรือระยะเวลาตอบกลับ Wireframe/UAT ·
+    การเปลี่ยนแปลงขอบเขตหลังยืนยัน FRS ใช้กระบวนการ Change Request
+  </footer>
+</div>
+
+<script>
+/* =================================================================
+   ส่วนที่ต้องอัปเดตทุกสัปดาห์ (สถานะ: done | doing | todo | wait)
+   ================================================================= */
+const ASOF  = "2026-11-30";          // วันที่ของรายงานฉบับนี้
+const START = "2026-11-30";          // วันจันทร์ของสัปดาห์ที่ 1
+
+const PHASES = [
+  {id:0,name:"เฟส 0 — ออกแบบ",color:"var(--p0)",weeks:[1,3],deliver:"FRS ฉบับยืนยัน · Data Model · Wireframe ทั้งระบบ · Template นำเข้าข้อมูลปี 2568"},
+  {id:1,name:"เฟส 1 — งานหลักรายเดือน",color:"var(--p1)",weeks:[4,11],deliver:"M01–M07, M13 และ M09 ส่วนงานรายเดือน บน Test Server + UAT เฟส 1"},
+  {id:2,name:"เฟส 2 — เอกสารการเงินและงานรายปี",color:"var(--p2)",weeks:[12,18],deliver:"M10, M08, M14, M11 · แบบฟอร์ม A5 + UAT เฟส 2"},
+  {id:3,name:"เฟส 3 — รายงานและขึ้นระบบจริง",color:"var(--p3)",weeks:[19,22],deliver:"M12, Dashboard ผู้บริหาร, นำเข้าข้อมูลปี 2568, อบรม 22 ผู้ใช้, ระบบ Production"}
+];
+
+const SPRINTS = [
+ {code:"W1",phase:0,weeks:[1,1],title:"ขึ้นโครงระบบและมาตรฐานการพัฒนา",items:[
+   ["done","ตั้งคลังซอร์สโค้ด สิทธิ์ทีม และระบบตรวจคุณภาพอัตโนมัติทุกครั้งที่ส่งงาน (CI)"],
+   ["done","ระบบตรวจป้องกันไม่ให้ไฟล์ข้อมูลลูกค้าจริงหรือรหัสลับหลุดเข้าคลังโค้ด"],
+   ["done","เส้นทางต้นแบบแรก: หน้าเข้าสู่ระบบ → ตรวจสิทธิ์ → แสดงชื่อและบทบาท",["FR-01-01"]],
+   ["done","โมดูลต้นแบบ “ตั้งค่าอัตราภาษี” ครบรูปแบบมาตรฐาน: สิทธิ์ ประวัติการแก้ไข และชุดทดสอบ",["FR-02-01","FR-13-03"]],
+   ["doing","Test Server ใช้งานผ่าน HTTPS สำหรับสาธิตทุกรอบ"],
+   ["doing","ชุดส่วนประกอบหน้าจอ: สีและฟอนต์ตามแบรนด์ ปุ่ม ช่องกรอก ช่องกรอกจำนวนเงิน"],
+   ["doing","เครื่องคำนวณภาษีตามสูตรมาตรฐาน พร้อมชุดทดสอบเทียบผล G1–G6"],
+   ["todo","ประชุมทีมรีวิวโครงระบบและล็อกมาตรฐานการเขียนโค้ด",null,true]
+ ]},
+ {code:"W2",phase:0,weeks:[2,2],title:"สิทธิ์ เลขที่เอกสาร และล็อกโครงสร้างข้อมูล",items:[
+   ["todo","สิทธิ์ 5 บทบาท ซ่อนช่องข้อมูลตามบทบาท และบันทึก Log ค่าเดิม → ค่าใหม่"],
+   ["todo","ตัวออกเลขที่เอกสาร ไม่ซ้ำ ไม่ข้าม เมื่อออกพร้อมกัน 22 คน และแปลงจำนวนเงินเป็นตัวอักษรไทย"],
+   ["todo","ตารางกรอกตัวเลขด้วยคีย์บอร์ดล้วน (Enter/Tab ไปช่องถัดไป) ตามต้นแบบหน้ากรอก ภ.พ.30"],
+   ["todo","เครื่องมือนำเข้า Excel: ตรวจเลขผู้เสียภาษี 13 หลัก แปลงวันที่ พ.ศ. ทดลองนำเข้า (Dry-run) และรายงานแถวผิดเป็นภาษาไทย"],
+   ["todo","ล็อกโครงสร้างข้อมูลและสัญญาเชื่อมต่อหน้าจอ–ระบบ ตามคำตอบข้อ 4.1–4.6"]
+ ]},
+ {code:"W3",phase:0,weeks:[3,3],title:"Wireframe ทั้งระบบและ Template นำเข้าข้อมูล",items:[
+   ["todo","Wireframe ครบทุกเมนู ให้ทีมสำนักงานทดลองกดดู"],
+   ["todo","เอกสาร Data Model (แผนภาพความสัมพันธ์ข้อมูล + ตาราง FR → ข้อมูล)"],
+   ["todo","Template Excel นำเข้าปี 2568 จำนวน 5 ชุด (ลูกค้า, ภ.พ.30, หัก ณ ที่จ่าย, ปกส., ใบแจ้งหนี้ + งานปิดงบ) ส่งให้สำนักงาน"],
+   ["todo","FRS ฉบับยืนยัน"],
+   ["todo","ประชุมทบทวนจบเฟส 0 และลงนามตรวจรับ",null,true]
+ ]},
+ {code:"S1",phase:1,weeks:[4,5],title:"เข้าสู่ระบบ สิทธิ์ผู้ใช้ และตั้งค่าระบบ",items:[
+   ["todo","เข้าสู่ระบบ เปลี่ยนรหัสผ่านเอง ออกจากระบบอัตโนมัติเมื่อไม่ใช้งาน 30 นาที",["FR-01-01"]],
+   ["todo","สิทธิ์ 5 บทบาทระดับเมนู ข้อมูล และช่องข้อมูล · หนึ่งคนมีหลายบัญชีตามบทบาท",["FR-01-02","FR-01-05"]],
+   ["todo","หน้าจัดการผู้ใช้: เพิ่ม/ปิดผู้ใช้ กำหนดบทบาท รีเซ็ตรหัสผ่าน",["FR-01-04"]],
+   ["todo","ประวัติการแก้ไข (Audit Log) ทุกการเปลี่ยนข้อมูล",["FR-13-03"]],
+   ["todo","ตั้งค่าอัตราภาษีแบบมีวันที่มีผล กำหนดยื่นกระดาษ/ออนไลน์ วันเตือน และวันหยุด",["FR-02-01","FR-02-02","FR-02-03"]],
+   ["todo","สาธิตบน Test Server",null,true]
+ ]},
+ {code:"S2",phase:1,weeks:[6,7],title:"ทะเบียนลูกค้าและแฟ้มระบบ",items:[
+   ["todo","รายชื่อลูกค้า ค้นหา/กรอง · พนักงานเห็นเฉพาะลูกค้าที่รับผิดชอบ งานค้างย้ายตามผู้รับผิดชอบใหม่",["FR-03-01","FR-01-03"]],
+   ["todo","การ์ดลูกค้า: เลขผู้เสียภาษี รอบบัญชี ประเภทงบ สาขา บริการที่รับ ผู้ทำบัญชี/ผู้สอบ",["FR-03-02","FR-03-03","FR-03-04","FR-03-05"]],
+   ["todo","ค่าทำบัญชี กรณี 1/2 และวิธีชำระภาษีรายประเภท · สถานะลูกค้าไม่ลบข้อมูลย้อนหลัง",["FR-03-06","FR-03-07","FR-03-08"]],
+   ["todo","แนบเอกสารสำคัญ (ภ.พ.20, ภ.พ.09, ใบขึ้นทะเบียนนายจ้าง)",["FR-03-09"]],
+   ["todo","แฟ้มระบบ 8 หมวด พร้อมสถานะ · หมวด 1, 2.3 และ 7",["FR-04-01","FR-04-02","FR-04-03","FR-04-04"]],
+   ["todo","นำเข้าทะเบียนลูกค้า รอบทดลองที่ 1 บน Test Server"],
+   ["todo","สาธิตบน Test Server",null,true]
+ ]},
+ {code:"S3",phase:1,weeks:[8,9],title:"ภ.พ.30 หัก ณ ที่จ่าย ประกันสังคม และสร้างงานอัตโนมัติ",items:[
+   ["todo","ภ.พ.30: ตาราง 12 เดือน กรอกยอด คำนวณภาษีและชำระเกินยกไป ยื่นเพิ่มเติม ตรวจยอด × 7%",["FR-05-01","FR-05-02","FR-05-03","FR-05-04","FR-05-05"]],
+   ["todo","ภ.พ.30: ติดตาม 5 ขั้นแบบกรอกวันที่ และสรุปรายปี",["FR-05-06","FR-05-08"]],
+   ["todo","หัก ณ ที่จ่าย ภ.ง.ด.1/2/3/53/54: รวมนำส่ง ยื่นเพิ่มเติม ติดตาม 4 ขั้น ยื่นรวม/แยกสาขา",["FR-06-01","FR-06-02","FR-06-03","FR-06-05"]],
+   ["todo","ประกันสังคมและกองทุน: ยอดรวม ผู้ชำระ ติดตาม 4 ขั้น คำนวณตรวจทานยอด ปกส.",["FR-07-01","FR-07-02","FR-07-03","FR-07-05"]],
+   ["todo","ระบบสร้างงานรายเดือนให้ทุกลูกค้าอัตโนมัติ · ปรับขั้นตอนติดตามงานได้เอง",["FR-09-01","FR-02-06"]],
+   ["todo","หน้ากรอกแบบตารางหลายลูกค้าต่องวด และวางตัวเลขจากคลิปบอร์ด"],
+   ["todo","สาธิตบน Test Server",null,true]
+ ]},
+ {code:"S4",phase:1,weeks:[10,11],title:"ลงนาม 3 ระดับ งานของฉัน และ UAT เฟส 1",items:[
+   ["todo","ลงนาม บันทึก / สอบทาน / อนุมัติ · ล็อกหลังอนุมัติ · บันทึกฉบับร่าง · ลงนามแฟ้มระบบ",["FR-13-01","FR-13-02","FR-13-04","FR-04-05"]],
+   ["todo","หน้า “งานของฉัน” ตารางงานรวม สถานะสี และตัวเลขแจ้งเตือนบนเมนู",["FR-09-02","FR-09-03","FR-09-04","FR-09-07"]],
+   ["todo","ภาพรวมทุกลูกค้าต่อเดือน (แบบ Sheet8) และสรุปรายปีของหัก ณ ที่จ่าย / ปกส.",["FR-05-07","FR-06-04","FR-07-04"]],
+   ["todo","นำเข้ายอดภาษีปี 2568 รอบทดลองที่ 2 พร้อมรายงานเทียบยอดกับ Excel"],
+   ["todo","ตรวจความปลอดภัยและทดสอบกู้คืนข้อมูลสำรองก่อน UAT"],
+   ["todo","UAT เฟส 1 และลงนามตรวจรับเฟส 1",null,true]
+ ]},
+ {code:"S5",phase:2,weeks:[12,13],title:"ใบแจ้งหนี้/ใบวางบิล",items:[
+   ["todo","สร้างใบแจ้งหนี้จากลูกค้า + งวด ดึงยอด ภ.พ.30, ภ.ง.ด., ปกส. และค่าทำบัญชีอัตโนมัติ",["FR-10-01","FR-10-02"]],
+   ["todo","วางบิลหลายครั้งต่องวด แยกค่าบริการ/เงินทดรองจ่าย และ 3 กรณีทดรองจ่าย",["FR-10-03","FR-10-04","FR-10-05","FR-02-07"]],
+   ["todo","เลขที่เอกสารต่อจากเล่มเดิม แยกชุดตามผู้สอบ ยกเลิกได้โดยไม่ลบเลขที่",["FR-02-05","FR-10-09"]],
+   ["todo","แบบฟอร์มใบแจ้งหนี้ A5 ต้นฉบับ/สำเนา และทดสอบพิมพ์บนเครื่องพิมพ์ของสำนักงาน"],
+   ["todo","สาธิตบน Test Server",null,true]
+ ]},
+ {code:"S6",phase:2,weeks:[14,15],title:"ใบเสร็จ/ใบกำกับภาษี และค่าสอบบัญชี",items:[
+   ["todo","ใบเสร็จรับเงิน/ใบกำกับภาษี ครบตามมาตรา 86/4 พร้อมจำนวนเงินตัวอักษรไทย",["FR-10-06","FR-10-07"]],
+   ["todo","ใบเสร็จรับเงินทดรองจ่าย และค่าสอบบัญชีในนามผู้สอบแต่ละคน",["FR-10-08","FR-10-13"]],
+   ["todo","พิมพ์/ส่งออก PDF ขนาด A5 ทุกแบบ ต้นฉบับ/สำเนา",["FR-10-10"]],
+   ["todo","สถานะชำระ — ออกใบเสร็จแล้วลงวันที่ “ลูกค้าโอนเงิน” ให้อัตโนมัติ · บันทึกรับหนังสือรับรองหัก ณ ที่จ่าย",["FR-10-11","FR-10-12"]],
+   ["todo","สาธิตบน Test Server",null,true]
+ ]},
+ {code:"S7",phase:2,weeks:[16,17],title:"งานปิดงบประจำปีและ ภ.ง.ด.51",items:[
+   ["todo","รายการงานปิดงบต่อปี และแนะนำประเภทผู้สอบ CPA/TA ตามเกณฑ์",["FR-08-01","FR-08-02","FR-02-08"]],
+   ["todo","ไทม์ไลน์ 9 ขั้นถึง DBD และ ภ.ง.ด.50 คำนวณกำหนดอัตโนมัติ · งบเลิกกิจการ 150 วัน",["FR-08-03","FR-08-04","FR-08-05","FR-08-07","FR-02-04"]],
+   ["todo","มุมมองงานสอบบัญชีสำหรับแอดมิน 3",["FR-08-06"]],
+   ["todo","ภ.ง.ด.51 ครึ่งปี: กำหนดยื่น ยอดภาษี ขั้นติดตาม และเรียกเก็บเงิน",["FR-08-08"]],
+   ["todo","ทดสอบความเร็ว 22 ผู้ใช้พร้อมกัน บนข้อมูลจำลอง 500 ลูกค้า"],
+   ["todo","สาธิตบน Test Server",null,true]
+ ]},
+ {code:"S8",phase:2,weeks:[18,18],title:"ภ.ง.ด.90/94 ปฏิทิน และ UAT เฟส 2",items:[
+   ["todo","ภ.ง.ด.94 และ ภ.ง.ด.90: สร้างงานอัตโนมัติ บันทึกยอด ติดตามงาน และเรียกเก็บเงิน",["FR-14-01","FR-14-02","FR-14-03","FR-14-04","FR-14-05","FR-14-06"]],
+   ["todo","ปฏิทินงาน มุมมองเดือน/สัปดาห์ นัดประชุม วันหยุด และตารางรับเอกสาร",["FR-11-01","FR-11-02","FR-11-03","FR-11-04"]],
+   ["todo","ตรวจความปลอดภัยก่อน UAT (เน้นใบเสร็จ เลขที่ และ PDF)"],
+   ["todo","UAT เฟส 2 และลงนามตรวจรับเฟส 2",null,true]
+ ]},
+ {code:"S9",phase:3,weeks:[19,20],title:"Dashboard รายงาน และเตรียม Production",items:[
+   ["todo","Dashboard แอดมินและผู้บริหาร",["FR-09-05","FR-09-06"]],
+   ["todo","รายงานสรุปภาษีรายลูกค้า ยอดขายสำนักงาน ลูกหนี้ค้างชำระ ผลงานพนักงาน ขาย-ซื้อ ค่าสอบบัญชีรับแทน",["FR-12-01","FR-12-02","FR-12-03","FR-12-04","FR-12-05","FR-12-07"]],
+   ["todo","ส่งออกทุกรายงานเป็น PDF (A4) และ Excel",["FR-12-06"]],
+   ["todo","นำเข้าใบแจ้งหนี้และงานปิดงบปี 2568 รอบทดลอง"],
+   ["todo","ติดตั้ง Production บน Server ในไทย: SSL สำรองข้อมูลรายวัน/รายเดือน และติดตามสถานะระบบ"],
+   ["todo","สาธิตบน Test Server",null,true]
+ ]},
+ {code:"S10",phase:3,weeks:[21,22],title:"อบรม ขึ้นระบบจริง และตรวจรับเฟส 3",items:[
+   ["todo","แก้ไขประเด็นจาก UAT จนไม่มีข้อบกพร่องร้ายแรงค้าง"],
+   ["todo","คู่มือผู้ใช้ครบ 5 บทบาท และคู่มือผู้ดูแลระบบ"],
+   ["todo","อบรมผู้ใช้ 22 คนตามบทบาท"],
+   ["todo","นำเข้าข้อมูลจริงทุกชุดบน Production และให้สำนักงานสุ่มตรวจ 20 ลูกค้า"],
+   ["todo","ตั้งเลขที่เอกสารต่อจากเล่มเดิม และทดสอบกู้คืนข้อมูลบน Production"],
+   ["todo","ขึ้นระบบจริง ลงนามตรวจรับเฟส 3 และเริ่มระยะรับประกัน 90 วัน",null,true]
+ ]}
+];
+
+/* ข้อที่ต้องการจากสำนักงาน (คำถามยืนยันก่อนเริ่มเฟส 0) */
+const ASKS = [
+  ["1","ขอบเขต","ยืนยันว่าไม่ทำหน้าสมุดรายวัน/ผังบัญชีในรอบนี้ (ตาม SOW ข้อ 1.5)","2026-12-04","wait"],
+  ["2.1","เอกสาร","ลงนามรับรอง SOW & FRS v0.4 และใบเสนอราคา","2026-12-04","wait"],
+  ["2.2","เอกสาร","ชื่อผู้ประสานงานหลัก 1 ท่าน (ตอบกลับ Wireframe/UAT ภายใน 5 วันทำการ)","2026-12-04","wait"],
+  ["3","สูตรคำนวณ","ใช้สูตรมาตรฐาน (calc-spec) เป็นเกณฑ์ตรวจรับแทน “ตรงกับ Excel ทุกเคส” เนื่องจากพบจุดคลาดเคลื่อนใน Excel ต้นแบบ 9 จุด","2026-12-04","wait"],
+  ["4.1","โครงสร้างข้อมูล","ภ.พ.30 ติดตามกี่ขั้น","2026-12-09","wait"],
+  ["4.2","โครงสร้างข้อมูล","เก็บประเภทผู้ประกอบการ VAT ในการ์ดลูกค้า","2026-12-09","wait"],
+  ["4.3","โครงสร้างข้อมูล","กรณีขอคืน VAT แทนการยกไป","2026-12-09","wait"],
+  ["4.4","โครงสร้างข้อมูล","สอบทาน/อนุมัติ ก่อนหรือหลังออกใบแจ้งหนี้","2026-12-09","wait"],
+  ["4.5","โครงสร้างข้อมูล","ผู้ทำตามชื่อ DBD กับผู้ทำในสำนักงานแยกกันได้","2026-12-09","wait"],
+  ["4.6","โครงสร้างข้อมูล","ยอดชำระเกินยกมาต้นปี 2569 ใช้ยอด ธ.ค. 2568","2026-12-09","wait"],
+  ["5.1","ไฟล์","ไฟล์ Excel ที่ยื่นจริงปี 2568 อย่างน้อย 5 ลูกค้า","2026-12-11","wait"],
+  ["5.2","ไฟล์","ใบแจ้งหนี้/ใบเสร็จ/ใบเสร็จทดรองจ่ายที่ออกจริง แบบละ 3–5 ใบ","2026-12-11","wait"],
+  ["5.3","ไฟล์","กระดาษ A5 ที่ใช้อยู่ และยี่ห้อ/รุ่นเครื่องพิมพ์","2026-12-11","wait"]
+];
+
+/* สถานะรายข้อกำหนด (ไม่ระบุ = ยังไม่เริ่ม) */
+const FR_STATUS = {
+  "FR-01-01":"doing","FR-02-01":"doing","FR-13-03":"doing"
+};
+
+/* บันทึกรายสัปดาห์ (ใหม่สุดไว้บนสุด) */
+const LOG = [
+  {week:1,done:[
+    "ขึ้นโครงระบบครบ: คลังโค้ด ระบบตรวจคุณภาพอัตโนมัติ และสภาพแวดล้อมพัฒนาที่เปิดได้ด้วยคำสั่งเดียว",
+    "หน้าเข้าสู่ระบบต้นแบบ และโมดูลตั้งค่าอัตราภาษีที่มีสิทธิ์ Log และชุดทดสอบครบ ใช้เป็นแม่แบบของทุกโมดูล",
+    "ตั้งค่าสีและฟอนต์ตามแบรนด์ และเริ่มชุดส่วนประกอบหน้าจอ"
+  ],next:[
+    "รีวิวโครงระบบร่วมกันและล็อกมาตรฐาน",
+    "เครื่องคำนวณภาษีพร้อมชุดทดสอบ G1–G6 · ร่างโครงสร้างข้อมูล",
+    "รอคำตอบข้อ 1, 2.1, 2.2 และ 3 ภายในวันศุกร์ที่ 4 ธ.ค. 69"
+  ]}
+];
+
+/* ============================ ส่วนแสดงผล ============================ */
+const MODULES={"01":"M01 เข้าสู่ระบบและสิทธิ์","02":"M02 ตั้งค่าระบบ","03":"M03 ทะเบียนลูกค้า","04":"M04 แฟ้มระบบรายลูกค้า","05":"M05 ภ.พ.30","06":"M06 หัก ณ ที่จ่าย","07":"M07 ประกันสังคม/กองทุน","08":"M08 งานปิดงบประจำปี","09":"M09 ศูนย์ติดตามงาน/Dashboard","10":"M10 เอกสารการเงิน","11":"M11 ปฏิทิน","12":"M12 รายงานและส่งออก","13":"M13 ลงนามและ Log","14":"M14 ภ.ง.ด.90/94"};
+const FRS = [{"id": "FR-01-01", "t": "เข้าสู่ระบบด้วยชื่อผู้ใช้/รหัสผ่าน เปลี่ยนรหัสผ่านเอง และออกจากระบบอัตโนมัติเมื่อไม่ใช้งาน", "p": "Must", "s": "S1"}, {"id": "FR-01-02", "t": "จำกัดสิทธิ์ระดับเมนู ระดับข้อมูล และระดับช่องข้อมูลตามตาราง 2.1", "p": "Must", "s": "S1"}, {"id": "FR-01-03", "t": "พนักงานเห็นเฉพาะลูกค้าที่ตนรับผิดชอบ เมื่อเปลี่ยนผู้รับผิดชอบ งานค้างย้ายตามไปทันที", "p": "Must", "s": "S2"}, {"id": "FR-01-04", "t": "ผู้ดูแลเพิ่ม/ปิดผู้ใช้ กำหนดบทบาท และรีเซ็ตรหัสผ่านได้เอง", "p": "Must", "s": "S1"}, {"id": "FR-01-05", "t": "บุคคลเดียวมีได้หลายบัญชีตามบทบาท (เช่น ผู้บริหารที่เป็นแอดมิน) แต่ละบัญชีใช้รหัสผ่านแยกกัน", "p": "Must", "s": "S1"}, {"id": "FR-02-01", "t": "อัตรา VAT และอัตราหัก ณ ที่จ่ายแต่ละประเภท มีวันที่มีผล เพื่อไม่กระทบข้อมูลย้อนหลัง", "p": "Must", "s": "S1"}, {"id": "FR-02-02", "t": "วันครบกำหนดยื่นแต่ละแบบ (ภ.พ.30, ภ.ง.ด. แต่ละประเภท, ปกส.) แยกยื่นกระดาษ/ออนไลน์ และจำนวนวันเตือนล่วงหน้า", "p": "Must", "s": "S1"}, {"id": "FR-02-03", "t": "วันหยุดราชการและวันหยุดสำนักงานรายปี เลื่อนกำหนดที่ตรงวันหยุดไปวันทำการถัดไปอัตโนมัติ", "p": "Must", "s": "S1"}, {"id": "FR-02-04", "t": "ขั้นตอนและกติกาคำนวณกำหนดงานปิดงบ (เช่น ประชุมอนุมัติ 4 เดือนหลังสิ้นรอบ, บอจ.5 14 วัน, DBD 1 เดือน, ภ.ง.ด.50 สิ้นรอบ + N วัน, งบเลิกกิจการ 150 วัน)", "p": "Must", "s": "S7"}, {"id": "FR-02-05", "t": "ข้อมูลสำนักงานสำหรับหัวเอกสาร และรูปแบบเลขที่เอกสาร (เช่น IV69/000101, TI69/001550) กำหนดเลขเริ่มต้นต่อจากเล่มเดิมได้ และแยกชุดเลขที่ใบเสร็จค่าสอบบัญชีตามผู้สอบแต่ละคน", "p": "Must", "s": "S5"}, {"id": "FR-02-06", "t": "เพิ่ม/ลด/เรียงขั้นตอนติดตามงานรายเดือนของแต่ละประเภทงาน", "p": "Should", "s": "S3"}, {"id": "FR-02-07", "t": "รายการค่าบริการและกลุ่มรายการ (ค่าบริการมี VAT / เงินทดรองจ่าย) สำหรับใบแจ้งหนี้", "p": "Should", "s": "S5"}, {"id": "FR-02-08", "t": "อัตราและฐานเงินเดือนประกันสังคมล่าสุด และเกณฑ์ผู้สอบบัญชี CPA/TA (ทุน 5 ล้าน / รายได้ 30 ล้าน / สินทรัพย์ 30 ล้าน)", "p": "Should", "s": "S7"}, {"id": "FR-03-01", "t": "รายชื่อลูกค้าแยกนิติบุคคล/บุคคลธรรมดา ค้นหาและกรองตามผู้รับผิดชอบ ประเภทงบ ขนาดกิจการ สถานะ", "p": "Must", "s": "S2"}, {"id": "FR-03-02", "t": "การ์ดข้อมูล: ชื่อ ประเภทธุรกิจ กลุ่มอุตสาหกรรม ที่อยู่ เลขผู้เสียภาษี 13 หลัก (ตรวจความถูกต้อง) รอบบัญชี ประเภทงบ (ปกติ/ไม่ตรงรอบ/เลิกกิจการ) ขนาด SME/NON-SME วันเริ่มรับงาน", "p": "Must", "s": "S2"}, {"id": "FR-03-03", "t": "ประเภทบริการที่รับ (ยื่นภาษี / ปกส. / ปิดงบ / ภาษีบุคคลธรรมดา) กำหนดว่าระบบสร้างงานรายเดือน/รายปีใดให้อัตโนมัติ", "p": "Must", "s": "S2"}, {"id": "FR-03-04", "t": "สาขาและวิธียื่น VAT/WHT รวมสำนักงานใหญ่หรือแยกสาขา", "p": "Must", "s": "S2"}, {"id": "FR-03-05", "t": "ผู้ทำบัญชีภายใน/ภายนอก และผู้สอบบัญชี (เลขทะเบียน ที่อยู่) เก็บประวัติเดิม/ปัจจุบัน", "p": "Must", "s": "S2"}, {"id": "FR-03-06", "t": "ค่าทำบัญชีและกรณีคำนวณ: กรณี 1 บวก VAT 7%, กรณี 2 บวก VAT และลูกค้าหัก ณ ที่จ่าย", "p": "Must", "s": "S2"}, {"id": "FR-03-07", "t": "วิธีชำระภาษีแยกรายประเภท (ภ.พ.30 / หัก ณ ที่จ่าย / ปกส.): ลูกค้าชำระเอง หรือโอนให้สำนักงาน ใช้เป็นค่าตั้งต้นของใบแจ้งหนี้", "p": "Must", "s": "S2"}, {"id": "FR-03-08", "t": "สถานะลูกค้า (ใช้งาน / ยกเลิก / เลิกกิจการ) ไม่ลบข้อมูลย้อนหลัง", "p": "Should", "s": "S2"}, {"id": "FR-03-09", "t": "แนบเอกสารสำคัญ ภ.พ.20, ภ.พ.09, ใบขึ้นทะเบียนนายจ้าง", "p": "Should", "s": "S2"}, {"id": "FR-04-01", "t": "หน้าแฟ้มรายลูกค้า 8 หมวดตามต้นแบบ (0 ข้อมูลเบื้องต้น – 7 อื่นๆ) พร้อมสถานะความคืบหน้าแต่ละหมวด", "p": "Must", "s": "S2"}, {"id": "FR-04-02", "t": "หมวด 1 ลักษณะทั่วไป: ช่องบรรยาย 5 หัวข้อ (ที่ตั้ง ผู้บริหาร ผลิตภัณฑ์ ปัญหา ประเด็นติดตาม) แนบรูปได้", "p": "Should", "s": "S2"}, {"id": "FR-04-03", "t": "หมวด 2.3 บันทึกประเด็นจากการเข้าพบสรรพากร", "p": "Should", "s": "S2"}, {"id": "FR-04-04", "t": "หมวด 7 บันทึกรับและส่งคืนเอกสารลูกค้า (วันที่ รายการ ผู้รับ/ผู้ส่ง)", "p": "Should", "s": "S2"}, {"id": "FR-04-05", "t": "ทุกหมวดมีลงนาม บันทึก / สอบทาน / อนุมัติ ตาม M13", "p": "Must", "s": "S4"}, {"id": "FR-05-01", "t": "ตาราง 12 เดือนต่อลูกค้าต่อปี (แยกสาขาเมื่อยื่นแยก) กดเดือนเพื่อเข้าหน้ากรอกแบบ", "p": "Must", "s": "S3"}, {"id": "FR-05-02", "t": "กรอกยอดขาย (อัตรา 0 / ยกเว้น / เสียภาษี), ภาษีขาย, ยอดซื้อ, ภาษีซื้อ", "p": "Must", "s": "S3"}, {"id": "FR-05-03", "t": "คำนวณตามสูตร Excel ต้นแบบ: ภาษีที่ต้องชำระ, ชำระเกินเดือนนี้, ชำระเกินยกมาจากเดือนก่อน, ยอดต้องชำระสุทธิ, ชำระเกินยกไป", "p": "Must", "s": "S3"}, {"id": "FR-05-04", "t": "ตรวจภาษีขาย/ซื้อเทียบยอด × 7% แจ้งเตือนเมื่อต่างเกินค่าคลาดเคลื่อนที่ตั้งไว้ (ต้นแบบใช้ 1.01 บาท)", "p": "Should", "s": "S3"}, {"id": "FR-05-05", "t": "ยื่นเพิ่มเติม: บันทึกยอดและวันที่ยื่นเพิ่มเติมต่อเดือน แยกจากยอดปกติ", "p": "Must", "s": "S3"}, {"id": "FR-05-06", "t": "ติดตามงาน 5 ขั้นแบบกรอกวันที่: รับเอกสาร → กรอกตาราง 12 บรรทัด → กรอกแบบในระบบ RD → ออกใบแจ้งหนี้ → ลูกค้าโอนเงิน แสดงความคืบหน้า x/5", "p": "Must", "s": "S3"}, {"id": "FR-05-07", "t": "ภาพรวมทุกลูกค้าต่อเดือน: บริษัท พนักงาน ชำระเกิน ยอดภาษี และวันที่แต่ละขั้น (ตาม Sheet8)", "p": "Must", "s": "S4"}, {"id": "FR-05-08", "t": "สรุปรายปี: รวม เฉลี่ย สูงสุด และ % กำไร(ขาดทุน) ขั้นต้นจากยอดขาย-ซื้อ", "p": "Should", "s": "S3"}, {"id": "FR-06-01", "t": "กรอกยอด ภ.ง.ด.1, 2, 3, 53, 54 รายเดือน ระบบรวมยอดนำส่งให้อัตโนมัติ", "p": "Must", "s": "S3"}, {"id": "FR-06-02", "t": "ยื่นเพิ่มเติม: ยอดและวันที่ยื่นเพิ่มเติมต่อเดือน", "p": "Must", "s": "S3"}, {"id": "FR-06-03", "t": "ติดตามงาน 4 ขั้น: รับเอกสาร → กรอกแบบในระบบ RD → ออกใบแจ้งหนี้ → ลูกค้าโอนเงิน แสดง x/4", "p": "Must", "s": "S3"}, {"id": "FR-06-04", "t": "สรุปรายปีแยกตามแบบ และภาพรวมทุกลูกค้าต่อเดือน", "p": "Must", "s": "S4"}, {"id": "FR-06-05", "t": "รองรับการยื่นรวมหรือแยกสาขาตามการ์ดลูกค้า", "p": "Should", "s": "S3"}, {"id": "FR-07-01", "t": "กรอกเงินเดือนรวม ยอดประกันสังคม กองทุนสงเคราะห์ลูกจ้าง รายเดือน และกองทุนเงินทดแทนรายปี ระบบรวมยอดชำระ", "p": "Must", "s": "S3"}, {"id": "FR-07-02", "t": "ระบุผู้ชำระ: สำนักงานทดรองจ่าย หรือลูกค้าชำระเอง", "p": "Must", "s": "S3"}, {"id": "FR-07-03", "t": "ติดตามงาน 4 ขั้น: ยืนยันพนักงานเข้า-ออกกับลูกค้า → กรอกแบบ ปกส. → ออกใบแจ้งหนี้ → ลูกค้าโอนเงิน", "p": "Must", "s": "S3"}, {"id": "FR-07-04", "t": "ยื่นเพิ่มเติมและสรุปรายปี", "p": "Must", "s": "S4"}, {"id": "FR-07-05", "t": "คำนวณยอดประกันสังคมจากเงินเดือนรวมตามอัตราใน M02 (เพื่อตรวจทานยอดที่กรอก)", "p": "Could", "s": "S3"}, {"id": "FR-08-01", "t": "รายการงานปิดงบต่อปี: ประเภทงบ ทุนจดทะเบียน รายได้รวม สินทรัพย์รวม ผู้ทำตามชื่อ DBD และผู้ทำในสำนักงาน", "p": "Must", "s": "S7"}, {"id": "FR-08-02", "t": "แนะนำประเภทผู้สอบ CPA/TA จากเกณฑ์ใน M02 แอดมินแก้ไขได้ พร้อมผู้สอบปีเก่า/ปีปัจจุบัน เลขทะเบียน และประเภทหน้ารายงาน (ปกติ/เรื่องอื่น)", "p": "Must", "s": "S7"}, {"id": "FR-08-03", "t": "ไทม์ไลน์กรอกวันที่: ส่งงบให้ตรวจภายใน → ส่งผู้สอบ → รับงบจากผู้สอบ → ส่งลูกค้าเซ็น → ลูกค้าเซ็นเสร็จ → ประชุมอนุมัติงบ → บอจ.5 → นำส่ง DBD → ภ.ง.ด.50", "p": "Must", "s": "S7"}, {"id": "FR-08-04", "t": "คำนวณกำหนดอัตโนมัติตาม FR-02-04 และห้ามกรอกวันประชุมอนุมัติเกินกำหนด (เช่น รอบปีปฏิทินไม่เกิน 30 เม.ย.)", "p": "Must", "s": "S7"}, {"id": "FR-08-05", "t": "งบเลิกกิจการ: เพิ่มวันแจ้งจดเลิกและวันชำระบัญชีเสร็จ กำหนด 150 วัน ส่วนงบปกติล็อกช่องที่ไม่เกี่ยวข้อง", "p": "Must", "s": "S7"}, {"id": "FR-08-06", "t": "งานสอบบัญชีสำหรับแอดมิน 3: ค่าสอบบัญชี วันที่ชำระ ภาษีถูกหัก ณ ที่จ่าย และขั้น ส่งผู้สอบ → รับงบจากผู้สอบ แสดงเฉพาะช่องที่เกี่ยวข้องตามสิทธิ์ใน 2.1", "p": "Must", "s": "S7"}, {"id": "FR-08-07", "t": "บันทึกวันที่ยื่นจริงในระบบ DBD และ ภ.ง.ด.50 เทียบกำหนด", "p": "Must", "s": "S7"}, {"id": "FR-08-08", "t": "ภ.ง.ด.51 (ครึ่งปี): กำหนดยื่นคำนวณจากรอบบัญชี บันทึกยอดภาษี วันที่ยื่น และติดตามงานแบบกรอกวันที่ตามขั้นตอนเดียวกับ FR-14-04 และเรียกเก็บเงินตาม FR-14-06", "p": "Must", "s": "S7"}, {"id": "FR-09-01", "t": "ระบบสร้างงานรายเดือน/รายปีให้อัตโนมัติตามประเภทบริการของลูกค้า พร้อมกำหนดส่ง", "p": "Must", "s": "S3"}, {"id": "FR-09-02", "t": "หน้า “งานของฉัน” เรียงตามกำหนดส่ง แยก เกินกำหนด / วันนี้ / สัปดาห์นี้", "p": "Must", "s": "S4"}, {"id": "FR-09-03", "t": "ตารางงานรวมรายเดือนและรายปี กรองตามลูกค้า พนักงาน ประเภทงาน สถานะ", "p": "Must", "s": "S4"}, {"id": "FR-09-04", "t": "สถานะสี: ปกติ / ใกล้ครบกำหนด (ภายใน N วันตาม M02) / เกินกำหนด / เสร็จ", "p": "Must", "s": "S4"}, {"id": "FR-09-05", "t": "Dashboard แอดมิน: ปริมาณงานและ % ความคืบหน้าต่อพนักงาน จำนวนงานใกล้ครบ/เกินกำหนด รายเดือนและรายปี", "p": "Must", "s": "S9"}, {"id": "FR-09-06", "t": "Dashboard ผู้บริหาร: ภาพรวมงาน ลูกค้า และยอดเรียกเก็บในหน้าเดียว", "p": "Must", "s": "S9"}, {"id": "FR-09-07", "t": "แจ้งเตือนในระบบ (ตัวเลขบนเมนู + รายการบนหน้าแรก) เมื่องานใกล้ครบหรือเกินกำหนด", "p": "Must", "s": "S4"}, {"id": "FR-09-08", "t": "แจ้งเตือนทาง LINE (หรือ Email) สรุปงานประจำวัน — ลูกค้าอาจเพิ่มในอนาคตและสอบถามค่าใช้จ่าย เสนอราคาแยกเป็นตัวเลือก O.1", "p": "Could", "s": "—"}, {"id": "FR-10-01", "t": "สร้างใบแจ้งหนี้/ใบวางบิลจากลูกค้า + งวด ระบบดึงยอด ภ.พ.30, ภ.ง.ด.1/3/53, ปกส., กองทุน และค่าทำบัญชีอัตโนมัติ", "p": "Must", "s": "S5"}, {"id": "FR-10-02", "t": "เพิ่มรายการอื่นๆ (เลือกประเภท + รายละเอียด + จำนวนเงิน)", "p": "Must", "s": "S5"}, {"id": "FR-10-03", "t": "วางบิลได้หลายครั้งต่องวด รายการที่วางบิลแล้วยังแสดงยอด แต่เลือกซ้ำไม่ได้", "p": "Must", "s": "S5"}, {"id": "FR-10-04", "t": "แยกกลุ่มรายการ ค่าบริการ (มี VAT) กับ เงินทดรองจ่าย (ไม่มี VAT)", "p": "Must", "s": "S5"}, {"id": "FR-10-05", "t": "รองรับ 3 กรณีทดรองจ่ายตาม Brief: (1) ลูกค้าจ่ายเองทั้งหมด (2) ลูกค้าจ่าย ภ.พ.30 สำนักงานทดรอง หัก ณ ที่จ่าย + ปกส. (3) สำนักงานทดรองทั้งหมด ค่าตั้งต้นมาจาก FR-03-07 แก้ได้รายบิล", "p": "Must", "s": "S5"}, {"id": "FR-10-06", "t": "ใบเสร็จรับเงิน/ใบกำกับภาษี: อ้างอิงเลขใบแจ้งหนี้ ดึงเฉพาะรายการค่าบริการ คำนวณ VAT 7% หัก ณ ที่จ่าย 3% (กรณีลูกค้าหัก) และยอดรับชำระสุทธิ", "p": "Must", "s": "S6"}, {"id": "FR-10-07", "t": "ใบกำกับภาษีมีรายการครบตามมาตรา 86/4 (ชื่อ ที่อยู่ เลขผู้เสียภาษี สำนักงานใหญ่/สาขา ทั้งสองฝ่าย) และจำนวนเงินตัวอักษรภาษาไทยอัตโนมัติ", "p": "Must", "s": "S6"}, {"id": "FR-10-08", "t": "ใบเสร็จรับเงินทดรองจ่าย: รายการ งวด ปี ประเภทการยื่น (ปกติ/เพิ่มเติม) หมายเหตุ ไม่มี VAT", "p": "Must", "s": "S6"}, {"id": "FR-10-09", "t": "เลขที่เอกสารรันอัตโนมัติไม่ซ้ำ ต่อจากเลขล่าสุดของเล่มเดิม ยกเลิกเอกสารได้พร้อมเหตุผล โดยไม่ลบเลขที่", "p": "Must", "s": "S5"}, {"id": "FR-10-10", "t": "พิมพ์/ส่งออก PDF: ใบวางบิล/ใบเสร็จทุกแบบขนาด A5 พร้อมต้นฉบับ/สำเนา", "p": "Must", "s": "S6"}, {"id": "FR-10-11", "t": "สถานะการชำระ (ค้าง/ชำระแล้ว) และช่องทางชำระ เมื่อออกใบเสร็จระบบลงวันที่ “ลูกค้าโอนเงิน” ใน M05–M07 ให้อัตโนมัติ", "p": "Should", "s": "S6"}, {"id": "FR-10-12", "t": "บันทึกรับหนังสือรับรองการหัก ณ ที่จ่ายที่ลูกค้าส่งมา", "p": "Could", "s": "S6"}, {"id": "FR-10-13", "t": "ค่าสอบบัญชี: วางบิลแทนผู้สอบบัญชีเป็นเงินทดรองจ่าย (ไม่มี VAT) แยกรายการตามชื่อผู้สอบแต่ละคน และออกใบเสร็จในนามผู้สอบ ใช้ชุดเลขที่แยกตามผู้สอบแต่ละคน ดึงยอดจาก FR-08-06", "p": "Must", "s": "S6"}, {"id": "FR-11-01", "t": "ปฏิทินการทำงานแสดงกำหนดทุกงาน (ปฏิทินภาษีสรรพากร ปฏิทินประกันสังคม แผนการตัดยอดภาษี) มุมมองเดือน/สัปดาห์", "p": "Must", "s": "S8"}, {"id": "FR-11-02", "t": "ตารางนัดประชุมภายใน: แอดมินสร้าง/แก้ไข ผู้ใช้อื่นดูอย่างเดียว", "p": "Must", "s": "S8"}, {"id": "FR-11-03", "t": "ตารางวันหยุดบริษัทประจำปี (ใช้ข้อมูลเดียวกับ FR-02-03)", "p": "Must", "s": "S8"}, {"id": "FR-11-04", "t": "ตารางรับเอกสารลูกค้ารายเดือน เชื่อมกับขั้น “รับเอกสาร” ใน M05–M07", "p": "Should", "s": "S8"}, {"id": "FR-12-01", "t": "รายงานสรุป หัก ณ ที่จ่าย / มูลค่าเพิ่ม / ประกันสังคม ต่อลูกค้าและรวมทุกลูกค้า", "p": "Must", "s": "S9"}, {"id": "FR-12-02", "t": "รายงานยอดขายรายเดือนของสำนักงานพร้อมภาษีถูกหัก ณ ที่จ่าย (แอดมิน 4)", "p": "Must", "s": "S9"}, {"id": "FR-12-03", "t": "รายงานลูกหนี้ค้างชำระแยกอายุหนี้", "p": "Should", "s": "S9"}, {"id": "FR-12-04", "t": "รายงานผลงานพนักงาน: งานที่เสร็จตรงเวลา/ล่าช้า รายเดือนและรายปี", "p": "Should", "s": "S9"}, {"id": "FR-12-05", "t": "รายงานขาย-ซื้อรายลูกค้า (หมวด 6 ของแฟ้มระบบ)", "p": "Should", "s": "S9"}, {"id": "FR-12-06", "t": "ส่งออกทุกรายงานเป็น PDF (ขนาด A4) และ Excel", "p": "Must", "s": "S9"}, {"id": "FR-12-07", "t": "รายงานค่าสอบบัญชีรับแทนผู้สอบ แยกตามชื่อผู้สอบ: วางบิลแล้ว / รับเงินแล้ว / ค้างรับ", "p": "Should", "s": "S9"}, {"id": "FR-13-01", "t": "ลงนาม 3 ระดับ บันทึก / สอบทาน / อนุมัติ ต่อเดือนต่องาน บันทึกชื่อและวันเวลาอัตโนมัติ", "p": "Must", "s": "S4"}, {"id": "FR-13-02", "t": "หลังอนุมัติล็อกการแก้ไข ปลดล็อกได้เฉพาะผู้มีสิทธิ์พร้อมระบุเหตุผล", "p": "Should", "s": "S4"}, {"id": "FR-13-03", "t": "Audit Log: ใคร แก้อะไร ค่าเดิม → ค่าใหม่ เมื่อไร ดูประวัติได้จากทุกรายการ", "p": "Must", "s": "S1"}, {"id": "FR-13-04", "t": "บันทึกฉบับร่างก่อนส่งสอบทาน", "p": "Should", "s": "S4"}, {"id": "FR-14-01", "t": "ระบบสร้างงาน ภ.ง.ด.94 และ ภ.ง.ด.90 รายปีให้ลูกค้าที่เลือกบริการภาษีบุคคลธรรมดาอัตโนมัติ", "p": "Must", "s": "S8"}, {"id": "FR-14-02", "t": "ภ.ง.ด.94 (ครึ่งปี): บันทึกเงินได้ ค่าใช้จ่าย ภาษีที่ต้องชำระ และวันที่ยื่น", "p": "Must", "s": "S8"}, {"id": "FR-14-03", "t": "ภ.ง.ด.90 (ประจำปี): บันทึกเงินได้ ค่าลดหย่อน ภาษีที่ต้องชำระ/ขอคืน หักภาษีที่ชำระตาม ภ.ง.ด.94 แล้ว และวันที่ยื่น", "p": "Must", "s": "S8"}, {"id": "FR-14-04", "t": "ติดตามงานแบบกรอกวันที่ (เช่น รับเอกสาร → คำนวณภาษี → แจ้งยอดลูกค้า → ยื่นแบบ → ออกใบแจ้งหนี้ → ลูกค้าโอนเงิน) ปรับขั้นได้ตาม FR-02-06", "p": "Must", "s": "S8"}, {"id": "FR-14-05", "t": "กำหนดยื่นและวันเตือนมาจาก M02 แสดงในศูนย์ติดตามงานและปฏิทิน", "p": "Must", "s": "S8"}, {"id": "FR-14-06", "t": "ค่าบริการยื่นภาษีและภาษีที่สำนักงานทดรองจ่าย ดึงเข้าใบแจ้งหนี้ M10 ได้", "p": "Should", "s": "S8"}];
+const ST={done:"เสร็จแล้ว",doing:"กำลังดำเนินการ",todo:"ยังไม่เริ่ม",wait:"รอสำนักงาน"};
+const TM=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+const D=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const th=d=>`${d.getDate()} ${TM[d.getMonth()]} ${String((d.getFullYear()+543)%100).padStart(2,"0")}`;
+const wkStart=n=>add(D(START),7*(n-1)), wkEnd=n=>add(wkStart(n),4);
+const asof=D(ASOF);
+const CUR=Math.max(1,Math.min(22,Math.floor((asof-D(START))/(7*864e5))+1));
+const pill=s=>`<span class="pill s-${s}">${ST[s]}</span>`;
+const score=s=>s==="done"?1:s==="doing"?.5:0;
+const sprintOf=c=>SPRINTS.find(s=>s.code===c);
+const SPMAP={"S1":"S1","S2":"S2","S3":"S3","S4":"S4","S5":"S5","S6":"S6","S7":"S7","S8":"S8","S9":"S9"};
+function groupStatus(arr){
+  if(arr.every(s=>s==="done"))return"done";
+  if(arr.some(s=>s==="done"||s==="doing"))return"doing";
+  if(arr.some(s=>s==="wait"))return"wait";
+  return"todo";
+}
+FRS.forEach(f=>{f.m=f.id.slice(3,5);f.st=FR_STATUS[f.id]||"todo";
+  const sp=sprintOf(f.s);f.ph=sp?sp.phase:null;});
+const inScope=FRS.filter(f=>f.s!=="—");
+
+document.getElementById("mStart").textContent=th(D(START));
+document.getElementById("mAsof").textContent=th(asof);
+
+/* KPIs */
+const allItems=SPRINTS.flatMap(s=>s.items);
+const overall=Math.round(allItems.reduce((a,i)=>a+score(i[0]),0)/allItems.length*100);
+const frDone=inScope.filter(f=>f.st==="done").length, frDoing=inScope.filter(f=>f.st==="doing").length;
+const pend=ASKS.filter(a=>a[4]!=="done");
+const overdue=pend.filter(a=>D(a[3])<asof).length;
+const curPhase=PHASES.find(p=>CUR>=p.weeks[0]&&CUR<=p.weeks[1]);
+document.getElementById("kpis").innerHTML=`
+ <div class="kpi"><div class="lbl">ความคืบหน้ารวม</div><div class="val num">${overall}%</div><div class="bar"><i style="width:${overall}%"></i></div><div class="hint">จาก Checklist ${allItems.length} รายการ</div></div>
+ <div class="kpi"><div class="lbl">สัปดาห์ปัจจุบัน</div><div class="val"><span class="num">${CUR}</span> <small>/ 22</small></div><div class="hint">${curPhase.name}</div></div>
+ <div class="kpi"><div class="lbl">ข้อกำหนด (FR) ส่งมอบแล้ว</div><div class="val"><span class="num">${frDone}</span> <small>/ ${inScope.length}</small></div><div class="hint">กำลังดำเนินการ ${frDoing} ข้อ</div></div>
+ <div class="kpi"><div class="lbl">รอข้อมูลจากสำนักงาน</div><div class="val num" style="color:${pend.length?"var(--wait)":"var(--done)"}">${pend.length}</div><div class="hint">${overdue?`<b style="color:var(--risk)">เลยกำหนด ${overdue} ข้อ</b>`:"ยังไม่มีข้อที่เลยกำหนด"}</div></div>`;
+
+/* Timeline */
+let tl="";
+PHASES.forEach(p=>{tl+=`<div class="tl-phase" style="grid-column:${p.weeks[0]}/${p.weeks[1]+1};background:${p.color}" title="${p.name}">${p.name.replace(" — "," · ")}</div>`});
+SPRINTS.forEach(s=>{tl+=`<div class="tl-sprint" style="grid-column:${s.weeks[0]}/${s.weeks[1]+1}">${s.code}</div>`});
+for(let w=1;w<=22;w++){tl+=`<div class="tl-week ${w<CUR?"past":""} ${w===CUR?"now":""}" style="grid-column:${w}" title="${th(wkStart(w))} – ${th(wkEnd(w))}">ส.${w}<br>${th(wkStart(w)).replace(/ \d+$/,"")}</div>`}
+[[3,"◆ ตรวจรับ 0"],[11,"◆ UAT 1"],[18,"◆ UAT 2"],[22,"◆ Go-live"]].forEach(([w,t])=>{tl+=`<div class="tl-ms" style="grid-column:${w}">${t}</div>`});
+document.getElementById("tl").innerHTML=tl;
+
+/* Phases & sprints */
+const chev=`<svg class="chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4l6 6-6 6"/></svg>`;
+document.getElementById("phases").innerHTML=PHASES.map(p=>{
+  const sps=SPRINTS.filter(s=>s.phase===p.id);
+  const its=sps.flatMap(s=>s.items);
+  const pct=Math.round(its.reduce((a,i)=>a+score(i[0]),0)/its.length*100);
+  return `<div class="card phase">
+   <div class="phase-h"><span class="phase-tag" style="background:${p.color}"></span>
+     <div><h3>${p.name}</h3><div class="pw">สัปดาห์ ${p.weeks[0]}–${p.weeks[1]} · ${th(wkStart(p.weeks[0]))} – ${th(wkEnd(p.weeks[1]))} · ${p.deliver}</div></div>
+     <div class="right"><div class="bar"><i style="width:${pct}%;background:${p.color}"></i></div><span class="pct num">${pct}%</span></div></div>
+   ${sps.map(s=>{
+     const st=groupStatus(s.items.map(i=>i[0]));
+     const isNow=CUR>=s.weeks[0]&&CUR<=s.weeks[1];
+     const wl=s.weeks[0]===s.weeks[1]?`สัปดาห์ ${s.weeks[0]}`:`สัปดาห์ ${s.weeks[0]}–${s.weeks[1]}`;
+     const dn=s.items.filter(i=>i[0]==="done").length;
+     return `<details class="sprint ${isNow?"now":""}" ${isNow?"open":""}>
+       <summary><div class="sp-code">${s.code.startsWith("W")?"เฟส 0":"รอบ "+s.code}<small>${wl}</small></div>
+         <div><span class="sp-title">${s.title}</span>${isNow?'<span class="nowtag">สัปดาห์นี้</span>':""}<div class="sp-dates">${th(wkStart(s.weeks[0]))} – ${th(wkEnd(s.weeks[1]))} · ${dn}/${s.items.length} รายการ</div></div>
+         ${pill(st)}${chev}</summary>
+       <ul class="items">${s.items.map(([st,t,frs,ms])=>`<li><span class="ck ${st}"></span>
+         <div><div class="it-t ${ms?"ms":""}">${ms?"◆ ":""}${t}${st==="wait"?'<span class="who">รอสำนักงาน</span>':""}</div>
+         ${frs?`<div class="frs">${frs.map(f=>`<span class="fr">${f}</span>`).join("")}</div>`:""}</div>
+         ${st==="done"||st==="doing"?pill(st):""}</li>`).join("")}</ul></details>`}).join("")}
+  </div>`}).join("");
+
+/* Asks */
+document.getElementById("asks").innerHTML=`<thead><tr><th>ข้อ</th><th>หมวด</th><th>เรื่อง</th><th>กำหนดตอบ</th><th>สถานะ</th></tr></thead><tbody>`+
+ ASKS.map(a=>{const late=a[4]!=="done"&&D(a[3])<asof;return `<tr><td class="num">${a[0]}</td><td style="white-space:nowrap">${a[1]}</td><td>${a[2]}</td><td style="white-space:nowrap;${late?"color:var(--risk);font-weight:600":""}">${th(D(a[3]))}${late?" · เลยกำหนด":""}</td><td>${a[4]==="done"?pill("done"):pill("wait")}</td></tr>`}).join("")+`</tbody>`;
+
+/* Compare */
+const cnt=p=>FRS.filter(f=>f.p===p).length;
+const mapped=inScope.length;
+document.getElementById("cmp").innerHTML=`
+ <div><div class="k">ข้อกำหนดใน SOW</div><div class="v num">${FRS.length}</div><div class="k">Must ${cnt("Must")} · Should ${cnt("Should")} · Could ${cnt("Could")}</div></div>
+ <div><div class="k">จัดลงรอบพัฒนาแล้ว</div><div class="v ok num">${mapped} / ${mapped}</div><div class="k">ไม่มีข้อตกหล่น</div></div>
+ <div><div class="k">นอกราคา (ตัวเลือก O.1)</div><div class="v num">1</div><div class="k">FR-09-08 แจ้งเตือน LINE/Email</div></div>
+ <div><div class="k">ระยะเวลาตามเฟส</div><div class="v ok">ตรงกับ SOW</div><div class="k">3 · 8 · 7 · 4 = 22 สัปดาห์</div></div>`;
+document.getElementById("cmpNotes").innerHTML=[
+ "ข้อกำหนดของหน้าตั้งค่า (M02) ส่วนใหญ่ส่งในเฟส 1 ยกเว้น 4 ข้อที่ส่งพร้อมโมดูลที่ใช้งานจริงในเฟส 2: เลขที่เอกสาร (FR-02-05) และรายการค่าบริการ (FR-02-07) มากับใบแจ้งหนี้ · กติกากำหนดงานปิดงบ (FR-02-04) และเกณฑ์ผู้สอบ CPA/TA (FR-02-08) มากับงานปิดงบ",
+ "Dashboard แอดมินและผู้บริหาร (FR-09-05, 09-06) ส่งในเฟส 3 ตาม SOW ที่ระบุ M09 เป็นเฟส 1–3 เพื่อให้แสดงตัวเลขจากใบแจ้งหนี้และงานปิดงบได้ครบ",
+ "นำเข้าข้อมูลปี 2568 ทยอยทดลองตั้งแต่เฟส 1 (ลูกค้า → ยอดภาษี → ใบแจ้งหนี้/ปิดงบ) และนำเข้าจริงครั้งเดียวก่อนขึ้นระบบจริง",
+ "FR-07-05 และ FR-10-12 เป็นระดับ Could ที่รวมอยู่ในราคาแล้วตาม SOW"
+].map(t=>`<li>${t}</li>`).join("");
+
+/* FR table */
+const fMod=document.getElementById("fMod"),fPhase=document.getElementById("fPhase");
+Object.entries(MODULES).forEach(([k,v])=>fMod.insertAdjacentHTML("beforeend",`<option value="${k}">${v}</option>`));
+PHASES.filter(p=>p.id>0).forEach(p=>fPhase.insertAdjacentHTML("beforeend",`<option value="${p.id}">${p.name}</option>`));
+function renderFR(){
+  const m=fMod.value,ph=fPhase.value,pr=document.getElementById("fPri").value,st=document.getElementById("fSt").value,q=document.getElementById("fQ").value.trim().toLowerCase();
+  const rows=FRS.filter(f=>(!m||f.m===m)&&(!ph||String(f.ph)===ph)&&(!pr||f.p===pr)&&(!st||f.st===st)&&(!q||(f.id+f.t).toLowerCase().includes(q)));
+  document.getElementById("fCount").textContent=`${rows.length} รายการ`;
+  document.getElementById("frT").innerHTML=`<thead><tr><th>รหัส</th><th>ข้อกำหนด</th><th>ระดับ</th><th>รอบ / สัปดาห์</th><th>สถานะ</th></tr></thead><tbody>`+
+   rows.map(f=>{const sp=sprintOf(f.s);
+     const when=sp?`${f.s} · ส.${sp.weeks[0]}${sp.weeks[1]!==sp.weeks[0]?"–"+sp.weeks[1]:""}`:"นอกราคา (O.1)";
+     return `<tr><td class="num" style="white-space:nowrap">${f.id}</td><td>${f.t}</td><td><span class="pri ${f.p}">${f.p}</span></td><td style="white-space:nowrap">${when}</td><td>${sp?pill(f.st):'<span class="pill s-todo">ตัวเลือก</span>'}</td></tr>`}).join("")+`</tbody>`;
+}
+["fMod","fPhase","fPri","fSt","fQ"].forEach(id=>document.getElementById(id).addEventListener("input",renderFR));
+renderFR();
+
+/* Log */
+document.getElementById("log").innerHTML=LOG.map(l=>`<div class="log-row"><div class="w">สัปดาห์ที่ ${l.week}<small>${th(wkStart(l.week))} – ${th(wkEnd(l.week))}</small></div>
+ <div><h4>สิ่งที่ทำเสร็จ</h4><ul>${l.done.map(x=>`<li>${x}</li>`).join("")}</ul><h4>แผนสัปดาห์ถัดไป</h4><ul>${l.next.map(x=>`<li>${x}</li>`).join("")}</ul></div></div>`).join("");
+</script>
+</body>
+</html>
